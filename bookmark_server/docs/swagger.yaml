@@ -1,0 +1,145 @@
+basePath: /api/v1
+definitions:
+  models.AiSearchRequest:
+    properties:
+      query:
+        type: string
+    type: object
+  models.Bookmark:
+    properties:
+      context: {}
+      createdAt:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      tags:
+        items:
+          type: string
+        type: array
+      title:
+        type: string
+      url:
+        type: string
+    type: object
+  models.BookmarkIngress:
+    properties:
+      description:
+        type: string
+      title:
+        type: string
+      url:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: This is a sample server for a bookmarking application.
+  title: Bookmark API
+  version: "1.0"
+paths:
+  /bookmarks:
+    get:
+      description: Get a list of all bookmarks
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Bookmark'
+            type: array
+      summary: Get all bookmarks
+      tags:
+      - bookmarks
+    post:
+      consumes:
+      - application/json
+      description: Create a new bookmark with the input payload
+      parameters:
+      - description: Bookmark to create
+        in: body
+        name: bookmark
+        required: true
+        schema:
+          $ref: '#/definitions/models.BookmarkIngress'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Bookmark'
+      summary: Create a new bookmark
+      tags:
+      - bookmarks
+  /bookmarks/ai-search:
+    post:
+      consumes:
+      - application/json
+      description: Perform a search on bookmarks using an AI model.
+      parameters:
+      - description: Search query
+        in: body
+        name: query
+        required: true
+        schema:
+          $ref: '#/definitions/models.AiSearchRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Perform an AI-powered search on bookmarks
+      tags:
+      - bookmarks
+  /bookmarks/bulk-upload:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Upload a JSON file containing Instagram saved posts to bulk create
+        bookmarks.
+      parameters:
+      - description: Instagram data export file (JSON)
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+      tags:
+      - bookmarks
+  /bookmarks/search:
+    get:
+      description: Search for bookmarks by title, description, or tags. Requires a
+        text index on the collection.
+      parameters:
+      - description: Search query
+        in: query
+        name: q
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Bookmark'
+            type: array
+      summary: Search bookmarks
+      tags:
+      - bookmarks
+swagger: "2.0"
